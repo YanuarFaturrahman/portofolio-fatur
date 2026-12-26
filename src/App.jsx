@@ -236,7 +236,7 @@ function Isi() {
       )}
 
       <header className="nav">
-        <a href="#top" className="merek">{profil.nama}.</a>
+        <a href="#top" className="merek">Portofolio.</a>
         {!hp && (
           <nav aria-label={t.menuUtama}>
             {bagian.map((id) => <a key={id} href={'#' + id} className={aktif === id ? 'aktif' : ''} aria-current={aktif === id ? 'true' : undefined}>{t.nav[id]}</a>)}
