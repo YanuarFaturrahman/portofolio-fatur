@@ -4,6 +4,7 @@ import { BahasaCtx, STR } from './bahasa.jsx'
 import Loader from './Loader.jsx'
 import Ikan from './Ikan.jsx'
 import Huruf from './Huruf.jsx'
+import KapalSelam from './KapalSelam.jsx'
 import Muncul from './Muncul.jsx'
 import Satwa from './Satwa.jsx'
 import Rak, { Galeri } from './Rak.jsx'
@@ -40,12 +41,16 @@ const Ikon = ({ n }) => (
 function Hero({ hp, siap, profil }) {
   const [m, setM] = useState({ x: 0, y: 0 })
   const [r, setR] = useState([])
+  const [sudut, setSudut] = useState(8)
+  const { t } = useContext(BahasaCtx)
   const gelembung = useMemo(() => Array.from({ length: 24 }, () => ({
     l: Math.random() * 100, s: 6 + Math.random() * 22, d: 8 + Math.random() * 12, w: -Math.random() * 14,
   })), [])
   const pos = (e) => { const b = e.currentTarget.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top, b } }
   return (
-    <section className={'hero' + (siap ? ' siap' : '')} onPointerMove={(e) => { const { x, y, b } = pos(e); setM({ x: x / b.width - 0.5, y: y / b.height - 0.5 }) }}
+    <section className={'hero' + (siap ? ' siap' : '')} onPointerMove={(e) => { const { x, y, b } = pos(e); setM({ x: x / b.width - 0.5, y: y / b.height - 0.5 })
+        const k = e.currentTarget.querySelector('.kasel')?.getBoundingClientRect()
+        if (k && e.clientX < k.left) setSudut(Math.max(-24, Math.min(30, Math.atan2(k.top + k.height * 0.6 - e.clientY, k.left - e.clientX) * 57.3))) }}
       onClick={(e) => { const { x, y } = pos(e); setR((a) => [...a, { id: Math.random(), x, y }]) }}>
       <div className="sinar" aria-hidden="true" />
       <div className="bulan" aria-hidden="true" style={{ transform: `translate(${m.x * 50}px, ${m.y * 36}px)` }} />
@@ -56,7 +61,14 @@ function Hero({ hp, siap, profil }) {
       <div className="hero-isi" style={{ transform: `translate(${m.x * -24}px, ${m.y * -16}px)` }}>
         <Huruf tag="h1" teks={profil.nama + '.'} radius={280} muncul siap={siap} />
         <p>{profil.peran}</p>
+        <p className="hero-ringkas">{profil.ringkas}</p>
+        <div className="hero-aksi" onClick={(e) => e.stopPropagation()}>
+          <a className="utama" href="#proyek">{t.lihatProyek}</a>
+          <a href="#kontak">{t.hubungi}</a>
+        </div>
       </div>
+      <KapalSelam sudut={sudut} geser={m} />
+      <svg className="karang-mercu" viewBox="0 0 150 80" aria-hidden="true"><path d="M2 78L16 52l14-4 12-24 18-6h30l10 20 18 8 8 18 22 16z" /><path d="M42 24l8 20-6 16M100 38l-10 18 6 20" /></svg>
       <div className="mercu" aria-hidden="true">
         <i className="sinar-mercu" />
         <svg viewBox="0 0 40 110"><path d="M12 108 L16 30 H24 L28 108Z" /><path d="M13 30 h14 l-2 -10 h-10z" /><rect x="15" y="12" width="10" height="8" /><path d="M13 12 L20 4 L27 12Z" /></svg>

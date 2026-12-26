@@ -13,6 +13,7 @@ const RAW = {
     foto: '/foto.jpg', // taruh file di public/foto.jpg
     fokus: '50% 30%', // posisi bidikan foto di dalam jendela
     peran: 'Software engineer',
+    ringkas: bi('Mahasiswa Politeknik Negeri Subang yang suka membangun aplikasi web.', 'A Politeknik Negeri Subang student who loves building web apps.'),
     tentang: [
       bi('Saya Fatur, software engineer yang suka menyelam lebih dalam, dari antarmuka di permukaan sampai struktur basis data di dasar sistem.',
          'I’m Fatur, a software engineer who likes to dive deeper, from the interface at the surface down to the database structure at the bottom of the system.'),

@@ -487,3 +487,50 @@ body.badai .bagian{animation:ombak 3.2s ease-in-out infinite alternate}
 .menu-hp a.aktif{background:rgba(109,255,214,.2);color:var(--glow)}
 .menu-alat{display:flex;gap:8px;margin-top:6px;padding:12px 6px 4px;border-top:1px solid rgba(232,251,255,.18)}
 .menu-alat .senter-btn,.menu-alat .bhs-btn{flex:1;justify-content:center;margin:0;padding:10px 12px;font-size:15px}
+
+/* v13: isi halaman pembuka — kapal selam, kalimat perkenalan, tombol, batu karang */
+.kasel{position:absolute;right:8%;top:52%;width:clamp(200px,22vw,370px);z-index:1;transition:transform .4s ease-out}
+.kasel-apung{position:relative;animation:apung 6s ease-in-out infinite}
+.kasel button{position:relative;z-index:1;display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;transition:transform .3s,filter .3s;filter:drop-shadow(0 14px 24px rgba(3,5,15,.45))}
+.kasel button:hover,.kasel button:focus-visible{transform:scale(1.05);filter:drop-shadow(0 0 18px var(--glow))}
+.kasel svg{width:100%;display:block;overflow:visible}
+.k-badan,.k-menara,.k-sirip{fill:#ffc861;stroke:#0a1030;stroke-width:3;stroke-linejoin:round}
+.k-menara,.k-sirip{fill:#eea73f}
+.k-garis{fill:none;stroke:#eea73f;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.k-kilap{fill:none;stroke:#fff1c9;stroke-width:6;stroke-linecap:round;opacity:.8}
+.k-bingkai{fill:#b9772b;stroke:#0a1030;stroke-width:2.5}
+.k-kaca,.k-lensa{fill:#9ff3ff}
+.k-lampu{fill:#fffbe0;stroke:#0a1030;stroke-width:2.5}
+.k-baling{fill:#9fb4ff;transform-box:fill-box;transform-origin:center;animation:putar-baling .5s linear infinite}
+.kasel-sorot{position:absolute;right:89%;top:calc(61% - 70px);width:min(36vw,520px);height:140px;transform-origin:100% 50%;pointer-events:none;transition:transform .3s ease-out;background:linear-gradient(270deg,rgba(255,244,190,.42),transparent 85%);clip-path:polygon(100% 44%,0 0,0 100%,100% 56%)}
+.kasel-buih i{position:absolute;left:100%;top:58%;width:12px;height:12px;border:2px solid rgba(232,251,255,.7);border-radius:50%;opacity:0;animation:buih 2.8s linear infinite}
+.kasel-buih i:nth-child(even){width:8px;height:8px}
+@keyframes apung{0%,100%{translate:0 -10px;rotate:-1.5deg}50%{translate:0 10px;rotate:1.5deg}}
+@keyframes putar-baling{50%{transform:scaleY(.25)}}
+@keyframes buih{0%{opacity:0;translate:0 0}15%{opacity:1}100%{opacity:0;translate:70px -60px}}
+.hero .hero-ringkas{font-size:clamp(16px,1.5vw,20px);font-weight:400;margin:6px 0 0;max-width:34ch;line-height:1.55;opacity:0}
+.hero.siap .hero-ringkas{opacity:.92;transition-delay:1.1s}
+.hero-aksi{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;opacity:0;transform:translateY(20px);transition:opacity .8s 1.3s,transform .8s 1.3s;pointer-events:none}
+.hero.siap .hero-aksi{opacity:1;transform:none;pointer-events:auto}
+.hero-aksi a{padding:11px 24px;border-radius:999px;border:2px solid var(--glow);font-weight:700;text-decoration:none;color:var(--foam);transition:transform .2s,box-shadow .2s,background .2s}
+.hero-aksi a.utama{background:var(--glow);color:var(--abyss)}
+.hero-aksi a:hover,.hero-aksi a:focus-visible{transform:translateY(-3px);box-shadow:0 0 22px rgba(109,255,214,.55)}
+.karang-mercu{position:absolute;left:5%;bottom:70px;width:150px;margin-left:-53px;z-index:1;pointer-events:none}
+.karang-mercu path{fill:#0a1030;stroke:rgba(150,175,255,.45);stroke-width:1.5;stroke-linejoin:round}
+@media (max-width:1000px) and (min-width:761px){.kasel{top:auto;bottom:150px;right:12%}}
+@media (max-width:760px){
+  .hero{align-content:center;padding-top:80px}
+  .kasel{position:relative;right:auto;top:auto;width:min(52vw,230px);justify-self:end;margin:28px 8px 0 0}
+  .kasel-sorot{width:44vw}
+  .karang-mercu{bottom:110px}
+}
+/* mercusuar digeser agar batu karang tidak tertimpa tombol alat di kiri bawah */
+.mercu,.karang-mercu{left:max(5%,118px)}
+@media (max-width:760px){.mercu,.karang-mercu{left:112px}}
+@media (max-height:760px) and (min-width:761px){.mercu{bottom:62px;width:32px}.sinar-mercu{left:14px;top:8px}.karang-mercu{bottom:12px;width:116px;margin-left:-42px}}
+/* layar laptop pendek: rapatkan hero agar tombol dan mercusuar muat di layar pertama */
+@media (max-height:760px) and (min-width:761px){.hero{padding:76px 24px 64px}.hero h1{font-size:min(30vh,220px)}.hero p{margin-top:12px}.hero-aksi{margin-top:18px}}
+/* batu karang menempel di dasar layar pembuka */
+.karang-mercu{bottom:-4px}
+.mercu{bottom:56px}
+@media (max-height:760px) and (min-width:761px){.karang-mercu{bottom:-4px}.mercu{bottom:46px}}
