@@ -28,7 +28,7 @@ app.use('/api', (req, res, next) => {
 
 app.post('/api/login', masuk)
 
-app.use('/api/proyek', buatCrud('proyek', {
+app.use('/api/proyek', buatCrud('proyek', { saklar: ['unggulan'],
   teks: ['nama_id', 'nama_en', 'tek', 'ket_id', 'ket_en'],
   url: ['demo', 'kode'],
   larik: ['foto'],

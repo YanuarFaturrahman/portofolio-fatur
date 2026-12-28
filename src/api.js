@@ -34,7 +34,7 @@ export function keBahasa({ proyek, penghargaan, keahlian, pengalaman }, lang) {
   const o = {}
   if (proyek) o.proyek = proyek.map((r) => ({
     nama: p(r, 'nama'), kat: r.kat, foto: (r.foto || []).map(fileUrl),
-    demo: r.demo || '', kode: r.kode || '', tek: r.tek || '', ket: p(r, 'ket'),
+    demo: r.demo || '', kode: r.kode || '', tek: r.tek || '', ket: p(r, 'ket'), unggulan: r.unggulan,
   }))
   if (penghargaan) o.penghargaan = penghargaan.map((r) => ({
     judul: p(r, 'judul'), peringkat: p(r, 'peringkat'), pemberi: p(r, 'pemberi'),

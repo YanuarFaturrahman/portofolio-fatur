@@ -177,7 +177,10 @@ function Isi() {
 
   const q = cari.trim().toLowerCase()
   // Projek unggulan dipisah supaya tidak tampil dua kali di daftar biasa
-  const unggulan = UNGGULAN.map((k) => proyek.find((p) => p.nama.startsWith(k))).filter(Boolean)
+  // Dari database: pakai tanda dari panel admin. Data cadangan (data.js): pakai daftar UNGGULAN.
+  const unggulan = proyek.some((p) => p.unggulan !== undefined)
+    ? proyek.filter((p) => p.unggulan)
+    : UNGGULAN.map((k) => proyek.find((p) => p.nama.startsWith(k))).filter(Boolean)
   const daftar = proyek.filter((p) => !unggulan.includes(p) && (kat === 'Semua' || p.kat === kat) && (!q || (p.nama + p.tek + p.ket).toLowerCase().includes(q)))
   const buka = bukaI === null ? null : proyek[bukaI]
   // Kirim langsung dari website lewat Web3Forms (kunci akses ada di file .env, lihat README).

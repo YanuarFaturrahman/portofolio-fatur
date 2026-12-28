@@ -14,6 +14,15 @@ CREATE TABLE IF NOT EXISTS proyek (
   dibuat    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Penanda projek unggulan. Hanya saat kolom pertama kali dibuat, KelasKu dan KebunGeng ditandai.
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'proyek' AND column_name = 'unggulan') THEN
+    ALTER TABLE proyek ADD COLUMN unggulan BOOLEAN NOT NULL DEFAULT false;
+    UPDATE proyek SET unggulan = true WHERE id IN (
+      SELECT min(id) FROM proyek WHERE nama_id LIKE 'KelasKu%' OR nama_id LIKE 'KebunGeng%' GROUP BY split_part(nama_id, ' ', 1));
+  END IF;
+END $$;
+
 CREATE TABLE IF NOT EXISTS penghargaan (
   id            SERIAL PRIMARY KEY,
   judul_id      TEXT NOT NULL,

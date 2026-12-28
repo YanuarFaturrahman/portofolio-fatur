@@ -15,7 +15,7 @@ const URL_OK = /^(\/|https?:\/\/)/i // hanya alamat web atau file di server ini
 //   pilihan : kolom yang nilainya dibatasi, { kolom: [nilai, ...] }
 //   wajib   : kolom yang tidak boleh kosong
 // Nama tabel dan kolom hanya dari konfigurasi di server.js, tidak pernah dari pengguna.
-export function buatCrud(tabel, { teks = [], url = [], larik = [], daftar = [], angka = {}, pilihan = {}, wajib = [] }) {
+export function buatCrud(tabel, { teks = [], url = [], larik = [], daftar = [], angka = {}, pilihan = {}, saklar = [], wajib = [] }) {
   const router = Router()
 
   function bersihkan(body) {
@@ -45,6 +45,7 @@ export function buatCrud(tabel, { teks = [], url = [], larik = [], daftar = [], 
       d[k] = String(body?.[k] ?? '')
       if (!ops.includes(d[k])) throw salah(`Kolom "${k}" harus salah satu dari: ${ops.join(', ')}`)
     }
+    for (const k of saklar) d[k] = body?.[k] === true
     for (const k of wajib) if (!d[k] || (Array.isArray(d[k]) && !d[k].length)) throw salah(`Kolom "${k}" wajib diisi`)
     return d
   }

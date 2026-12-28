@@ -22,7 +22,7 @@ const TABEL = {
   proyek: {
     nama: 'Proyek', judul: (r) => r.nama_id, sub: (r) => `${r.kat}${r.tek ? ' · ' + r.tek : ''}`,
     gambar: (r) => r.foto?.[0],
-    kosong: { nama_id: '', nama_en: '', kat: 'Web', tek: '', demo: '', kode: '', ket_id: '', ket_en: '', foto: [] },
+    kosong: { nama_id: '', nama_en: '', kat: 'Web', tek: '', demo: '', kode: '', ket_id: '', ket_en: '', foto: [], unggulan: false },
     bidang: [
       { k: 'nama_id', l: 'Nama proyek (Indonesia)', wajib: true },
       { k: 'nama_en', l: 'Nama proyek (English)', bantu: 'Kosongkan bila sama dengan bahasa Indonesia.' },
@@ -149,6 +149,9 @@ function Tautan({ nilai, ubah, token, lapor }) {
   )
 }
 
+// Tab Unggulan memakai tabel proyek yang sama, hanya menampilkan yang ditandai unggulan.
+TABEL.unggulan = { ...TABEL.proyek, nama: 'Unggulan', api: 'proyek', saring: (r) => r.unggulan, kosong: { ...TABEL.proyek.kosong, unggulan: true } }
+
 function Formulir({ jenis, awal, token, selesai, batal, lapor }) {
   const cfg = TABEL[jenis]
   const [v, setV] = useState(() => ({ ...cfg.kosong, ...awal }))
@@ -159,7 +162,7 @@ function Formulir({ jenis, awal, token, selesai, batal, lapor }) {
     setSimpan(true)
     try {
       const body = Object.fromEntries(Object.keys(cfg.kosong).map((k) => [k, v[k]]))
-      await minta(`/api/${jenis}` + (awal?.id ? '/' + awal.id : ''), { method: awal?.id ? 'PUT' : 'POST', body, token })
+      await minta(`/api/${cfg.api || jenis}` + (awal?.id ? '/' + awal.id : ''), { method: awal?.id ? 'PUT' : 'POST', body, token })
       selesai(awal?.id ? 'Perubahan disimpan' : cfg.nama + ' ditambahkan')
     } catch (er) { lapor(er); setSimpan(false) }
   }
@@ -198,20 +201,33 @@ function Daftar({ jenis, token, keluar, kabar }) {
   // respons lambat dari tab sebelumnya menimpa data tab yang sekarang.
   const hidup = useRef(true)
   useEffect(() => () => { hidup.current = false }, [])
-  const muat = () => minta(`/api/${jenis}`)
-    .then((d) => { if (hidup.current) { setData(d); setGalat('') } })
+  const api = `/api/${cfg.api || jenis}`
+  const [semua, setSemua] = useState([]) // untuk memilih projek yang sudah ada
+  const muat = () => minta(api)
+    .then((d) => { if (hidup.current) { setSemua(d); setData(cfg.saring ? d.filter(cfg.saring) : d); setGalat('') } })
     .catch((e) => { if (hidup.current) setGalat(e.message) })
   useEffect(() => { muat() }, [])
 
   const hapus = async (r) => {
     if (!confirm(`Hapus "${cfg.judul(r)}"? Tindakan ini tidak bisa dibatalkan.`)) return
-    try { await minta(`/api/${jenis}/${r.id}`, { method: 'DELETE', token }); kabar('Data dihapus'); muat() } catch (er) { lapor(er) }
+    try { await minta(`${api}/${r.id}`, { method: 'DELETE', token }); kabar('Data dihapus'); muat() } catch (er) { lapor(er) }
+  }
+
+  const tandai = async (r, ya) => {
+    const body = { ...Object.fromEntries(Object.keys(cfg.kosong).map((k) => [k, r[k]])), unggulan: ya }
+    try { await minta(`${api}/${r.id}`, { method: 'PUT', body, token }); kabar(ya ? 'Dijadikan unggulan' : 'Dikeluarkan dari unggulan'); muat() } catch (er) { lapor(er) }
   }
 
   if (edit) return <Formulir jenis={jenis} awal={edit} token={token} lapor={lapor} batal={() => setEdit(null)} selesai={(m) => { kabar(m); setEdit(null); muat() }} />
   return (
     <>
       <div className="bar"><h2>{cfg.nama} {data && <span className="jml">{data.length}</span>}</h2><button className="utama" onClick={() => setEdit({})}>+ Tambah</button></div>
+      {cfg.saring && (
+        <select aria-label="Jadikan projek yang sudah ada sebagai unggulan" value="" onChange={(e) => tandai(semua.find((r) => String(r.id) === e.target.value), true)}>
+          <option value="" disabled>Pilih dari projek yang sudah ada…</option>
+          {semua.filter((r) => !r.unggulan).map((r) => <option key={r.id} value={r.id}>{r.nama_id}</option>)}
+        </select>
+      )}
       {galat && <p className="galat">Gagal memuat: {galat}</p>}
       {!data && !galat && <p className="info">Memuat…</p>}
       {data && !data.length && <p className="info">Belum ada data. Klik “Tambah” untuk membuat yang pertama.</p>}
@@ -221,6 +237,7 @@ function Daftar({ jenis, token, keluar, kabar }) {
             {cfg.gambar(r) ? <img src={fileUrl(cfg.gambar(r))} alt="" /> : <span className="tanpa-gambar" aria-hidden="true">{(cfg.judul(r) || '?').slice(0, 1)}</span>}
             <div><strong>{cfg.judul(r)}</strong><small>{cfg.sub(r)}</small></div>
             <button className="tombol-sek" onClick={() => setEdit(r)}>Ubah</button>
+            {cfg.saring && <button className="tombol-sek" onClick={() => tandai(r, false)}>Keluarkan</button>}
             <button className="bahaya" onClick={() => hapus(r)}>Hapus</button>
           </li>
         ))}
