@@ -190,6 +190,30 @@ function Formulir({ jenis, awal, token, selesai, batal, lapor }) {
   )
 }
 
+// Galeri kartu untuk menjadikan projek yang sudah ada sebagai unggulan.
+function Pemilih({ daftar, pilih }) {
+  const [cari, setCari] = useState('')
+  const hasil = daftar.filter((r) => r.nama_id.toLowerCase().includes(cari.trim().toLowerCase()))
+  return (
+    <section className="pemilih">
+      <div className="bar">
+        <h2>Projek yang sudah ada</h2>
+        <input type="search" aria-label="Cari projek" placeholder="Cari projek…" value={cari} onChange={(e) => setCari(e.target.value)} />
+      </div>
+      {!hasil.length && <p className="info">Tidak ada projek yang bisa dipilih.</p>}
+      <div className="galeri-pilih">
+        {hasil.map((r) => (
+          <article key={r.id}>
+            {r.foto?.[0] ? <img src={fileUrl(r.foto[0])} alt="" loading="lazy" /> : <span className="tanpa-gambar" aria-hidden="true">{r.nama_id.slice(0, 1)}</span>}
+            <strong>{r.nama_id}</strong>
+            <button onClick={() => pilih(r)}>★ Jadikan unggulan</button>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 function Daftar({ jenis, token, keluar, kabar }) {
   const cfg = TABEL[jenis]
   const [data, setData] = useState(null)
@@ -222,26 +246,23 @@ function Daftar({ jenis, token, keluar, kabar }) {
   return (
     <>
       <div className="bar"><h2>{cfg.nama} {data && <span className="jml">{data.length}</span>}</h2><button className="utama" onClick={() => setEdit({})}>+ Tambah</button></div>
-      {cfg.saring && (
-        <select aria-label="Jadikan projek yang sudah ada sebagai unggulan" value="" onChange={(e) => tandai(semua.find((r) => String(r.id) === e.target.value), true)}>
-          <option value="" disabled>Pilih dari projek yang sudah ada…</option>
-          {semua.filter((r) => !r.unggulan).map((r) => <option key={r.id} value={r.id}>{r.nama_id}</option>)}
-        </select>
-      )}
       {galat && <p className="galat">Gagal memuat: {galat}</p>}
       {!data && !galat && <p className="info">Memuat…</p>}
       {data && !data.length && <p className="info">Belum ada data. Klik “Tambah” untuk membuat yang pertama.</p>}
-      <ul className="daftar">
+      <ul className={'daftar' + (cfg.saring ? ' emas' : '')}>
         {data?.map((r) => (
           <li key={r.id}>
             {cfg.gambar(r) ? <img src={fileUrl(cfg.gambar(r))} alt="" /> : <span className="tanpa-gambar" aria-hidden="true">{(cfg.judul(r) || '?').slice(0, 1)}</span>}
             <div><strong>{cfg.judul(r)}</strong><small>{cfg.sub(r)}</small></div>
-            <button className="tombol-sek" onClick={() => setEdit(r)}>Ubah</button>
+            <div className="aksi-baris">
+              <button className="tombol-sek" onClick={() => setEdit(r)}>Ubah</button>
             {cfg.saring && <button className="tombol-sek" onClick={() => tandai(r, false)}>Keluarkan</button>}
-            <button className="bahaya" onClick={() => hapus(r)}>Hapus</button>
+              <button className="bahaya" onClick={() => hapus(r)}>Hapus</button>
+            </div>
           </li>
         ))}
       </ul>
+      {cfg.saring && data && <Pemilih daftar={semua.filter((r) => !r.unggulan)} pilih={(r) => tandai(r, true)} />}
     </>
   )
 }
