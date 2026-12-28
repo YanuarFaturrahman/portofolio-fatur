@@ -1,5 +1,6 @@
 import { useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { DATA, kontak } from './data.js'
+import { DATA, kontak, UNGGULAN } from './data.js'
+import Unggulan from './Unggulan.jsx'
 import { BahasaCtx, STR } from './bahasa.jsx'
 import Loader from './Loader.jsx'
 import Ikan from './Ikan.jsx'
@@ -175,7 +176,9 @@ function Isi() {
   }, [bukaI === null])
 
   const q = cari.trim().toLowerCase()
-  const daftar = proyek.filter((p) => (kat === 'Semua' || p.kat === kat) && (!q || (p.nama + p.tek + p.ket).toLowerCase().includes(q)))
+  // Projek unggulan dipisah supaya tidak tampil dua kali di daftar biasa
+  const unggulan = UNGGULAN.map((k) => proyek.find((p) => p.nama.startsWith(k))).filter(Boolean)
+  const daftar = proyek.filter((p) => !unggulan.includes(p) && (kat === 'Semua' || p.kat === kat) && (!q || (p.nama + p.tek + p.ket).toLowerCase().includes(q)))
   const buka = bukaI === null ? null : proyek[bukaI]
   // Kirim langsung dari website lewat Web3Forms (kunci akses ada di file .env, lihat README).
   // Kalau kunci belum diisi, otomatis kembali ke cara lama: membuka aplikasi email.
@@ -285,6 +288,8 @@ function Isi() {
           <Huruf tag="h2" teks={t.nav.keahlian} muncul />
           <Keahlian buka={(p) => setBukaI(proyek.indexOf(p))} />
         </section>
+
+        <Unggulan daftar={unggulan} buka={(p) => setBukaI(proyek.indexOf(p))} />
 
         <section id="proyek" className="bagian">
           <Huruf tag="h2" teks={t.nav.proyek} muncul />

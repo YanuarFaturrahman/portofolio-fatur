@@ -1,0 +1,23 @@
+.unggulan{--emas:#ffd98a;text-align:center}
+.unggulan h2{color:var(--emas);text-shadow:0 0 26px rgba(255,217,138,.45)}
+.unggulan .isi-teks{margin:0 auto 34px}
+.tiram{position:relative;max-width:720px;margin:0 auto;padding:70px 14px;filter:drop-shadow(0 0 34px rgba(255,217,138,.28))}
+.tiram .isi{display:block;width:100%;aspect-ratio:16/9;padding:0;border:3px solid var(--emas);border-radius:18px;overflow:hidden;background:#121a58;cursor:pointer;visibility:hidden;transition:visibility 0s .5s}
+.tiram.terbuka .isi{visibility:visible;transition:none}
+.isi img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.cang{position:absolute;left:0;width:100%;height:50%;pointer-events:none;transition:transform 1s cubic-bezier(.6,0,.2,1)}
+.cang.atas{top:0;transform-origin:top}
+.cang.bawah{bottom:0;scale:1 -1;transform-origin:bottom}
+.tiram.terbuka .cang{transform:scaleY(.38)}
+.cang .badan{fill:#8f79c9;stroke:var(--emas);stroke-width:2;vector-effect:non-scaling-stroke}
+.cang .alur{fill:none;stroke:rgba(255,240,214,.65);stroke-width:2;vector-effect:non-scaling-stroke}
+.untaian{display:flex;justify-content:center;gap:20px;margin:6px 0 22px;flex-wrap:wrap}
+.untaian button{width:34px;height:34px;padding:0;border:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 32% 30%,#fff,#c9d6ff 45%,#6a6fb0);transition:transform .25s,box-shadow .25s}
+.untaian button[aria-pressed=true]{background:radial-gradient(circle at 32% 30%,#fff,var(--emas) 45%,#b9822f);box-shadow:0 0 22px var(--emas);transform:scale(1.25)}
+.cerita{max-width:60ch;margin:0 auto}
+.cerita h3{font:800 clamp(24px,4vw,34px)/1.2 'Recursive',sans-serif;margin:0 0 8px}
+.cerita .tek{color:var(--emas);font-size:15px}
+.tombol{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+.tombol button,.tombol a{padding:10px 22px;border-radius:999px;border:2px solid var(--emas);background:none;color:var(--foam);text-decoration:none;cursor:pointer}
+.tombol button{background:var(--emas);color:var(--abyss);font-weight:700}
+@media (prefers-reduced-motion:reduce){.cang,.untaian button{transition:none}}

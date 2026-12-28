@@ -189,3 +189,6 @@ const RAW = {
 export const kontak = { email: 'yanuarrahman78@gmail.com', github: 'https://github.com/YanuarFaturrahman', wa: 'https://wa.me/6285714755458' }
 
 export const DATA = { id: pilih(RAW, 0), en: pilih(RAW, 1) }
+
+// Projek unggulan: tulis awalan nama projeknya (maksimal 3 disarankan)
+export const UNGGULAN = ['KelasKu', 'KebunGeng']
