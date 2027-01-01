@@ -15,7 +15,7 @@ async function ambil(path) {
   } finally { clearTimeout(t) }
 }
 
-const BAGIAN = ['proyek', 'penghargaan', 'keahlian', 'pengalaman']
+const BAGIAN = ['proyek', 'kategori', 'penghargaan', 'keahlian', 'pengalaman']
 
 // Tiap bagian diambil sendiri-sendiri: kalau satu gagal (misalnya backend belum dimulai ulang setelah pembaruan),
 // bagian itu saja yang memakai isi cadangan di data.js. Baru kalau semuanya gagal, dianggap backend mati.
@@ -27,7 +27,7 @@ export async function ambilKonten() {
 
 // Mengubah baris database (kolom _id dan _en) menjadi bentuk yang dipakai komponen, sesuai bahasa aktif.
 // Bagian yang null (gagal diambil) tidak disertakan sehingga App memakai isi cadangan.
-export function keBahasa({ proyek, penghargaan, keahlian, pengalaman }, lang) {
+export function keBahasa({ proyek, kategori, penghargaan, keahlian, pengalaman }, lang) {
   const p = (r, k) => (lang === 'en' && r[k + '_en']) || r[k + '_id'] || ''
   // Poin dipasangkan menurut urutan; kalau terjemahan English kurang, poin itu memakai versi Indonesia.
   const poin = (r) => (r.poin_id || []).map((x, i) => (lang === 'en' && r.poin_en?.[i]) || x)
@@ -36,6 +36,7 @@ export function keBahasa({ proyek, penghargaan, keahlian, pengalaman }, lang) {
     nama: p(r, 'nama'), kat: r.kat, foto: (r.foto || []).map(fileUrl),
     demo: r.demo || '', kode: r.kode || '', tek: r.tek || '', ket: p(r, 'ket'), unggulan: r.unggulan,
   }))
+  if (kategori) o.kategori = kategori.map((r) => ({ id: r.nama_id, label: p(r, 'nama') }))
   if (penghargaan) o.penghargaan = penghargaan.map((r) => ({
     judul: p(r, 'judul'), peringkat: p(r, 'peringkat'), pemberi: p(r, 'pemberi'),
     tahun: r.tahun, medali: r.medali, ket: p(r, 'ket'), tautan: fileUrl(r.tautan), contoh: false,

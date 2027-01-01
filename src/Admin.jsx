@@ -22,17 +22,26 @@ const TABEL = {
   proyek: {
     nama: 'Proyek', judul: (r) => r.nama_id, sub: (r) => `${r.kat}${r.tek ? ' · ' + r.tek : ''}`,
     gambar: (r) => r.foto?.[0],
-    kosong: { nama_id: '', nama_en: '', kat: 'Web', tek: '', demo: '', kode: '', ket_id: '', ket_en: '', foto: [], unggulan: false },
+    kosong: { nama_id: '', nama_en: '', kat: '', tek: '', demo: '', kode: '', ket_id: '', ket_en: '', foto: [], unggulan: false },
     bidang: [
       { k: 'nama_id', l: 'Nama proyek (Indonesia)', wajib: true },
       { k: 'nama_en', l: 'Nama proyek (English)', bantu: 'Kosongkan bila sama dengan bahasa Indonesia.' },
-      { k: 'kat', l: 'Kategori', tipe: 'pilih', opsi: [['Web', 'Web'], ['Alat', 'Alat']] },
+      { k: 'kat', l: 'Kategori', tipe: 'kategori', wajib: true, bantu: 'Tambah atau ubah pilihan di tab Kategori.' },
       { k: 'tek', l: 'Teknologi', bantu: 'Pisahkan dengan koma. Dipakai untuk menghubungkan proyek ke peta keahlian, contoh: PHP native, JavaScript' },
       { k: 'demo', l: 'Tautan demo', ph: 'https://…' },
       { k: 'kode', l: 'Tautan kode', ph: 'https://github.com/…' },
       { k: 'ket_id', l: 'Deskripsi (Indonesia)', tipe: 'area' },
       { k: 'ket_en', l: 'Deskripsi (English)', tipe: 'area' },
       { k: 'foto', l: 'Foto proyek', tipe: 'foto', bantu: 'Foto pertama menjadi sampul kartu.' },
+    ],
+  },
+  kategori: {
+    nama: 'Kategori', judul: (r) => r.nama_id, sub: (r) => r.nama_en || r.nama_id,
+    gambar: () => '',
+    kosong: { nama_id: '', nama_en: '' },
+    bidang: [
+      { k: 'nama_id', l: 'Nama kategori (Indonesia)', wajib: true, ph: 'Data Science, Mobile…' },
+      { k: 'nama_en', l: 'Nama kategori (English)', bantu: 'Kosongkan bila sama dengan bahasa Indonesia.' },
     ],
   },
   penghargaan: {
@@ -157,6 +166,16 @@ function Formulir({ jenis, awal, token, selesai, batal, lapor }) {
   const [v, setV] = useState(() => ({ ...cfg.kosong, ...awal }))
   const [simpan, setSimpan] = useState(false)
   const set = (k) => (x) => setV((a) => ({ ...a, [k]: x }))
+  const [kategori, setKategori] = useState([])
+  const pakaiKategori = cfg.bidang.some((b) => b.tipe === 'kategori')
+  useEffect(() => {
+    if (!pakaiKategori) return
+    minta('/api/kategori').then((d) => {
+      setKategori(d)
+      // Proyek baru langsung memakai kategori pertama.
+      setV((a) => (d.some((x) => x.nama_id === a.kat) ? a : { ...a, kat: d[0]?.nama_id || '' }))
+    }).catch(lapor)
+  }, [])
   const kirim = async (e) => {
     e.preventDefault()
     setSimpan(true)
@@ -174,6 +193,7 @@ function Formulir({ jenis, awal, token, selesai, batal, lapor }) {
           <label htmlFor={'f-' + b.k}>{b.l}{b.wajib && <span aria-hidden="true"> *</span>}</label>
           {b.tipe === 'area' ? <textarea id={'f-' + b.k} rows="3" value={v[b.k]} onChange={(e) => set(b.k)(e.target.value)} />
             : b.tipe === 'pilih' ? <select id={'f-' + b.k} value={v[b.k]} onChange={(e) => set(b.k)(e.target.value)}>{b.opsi.map(([a, l]) => <option key={a} value={a}>{l}</option>)}</select>
+            : b.tipe === 'kategori' ? <select id={'f-' + b.k} required value={v[b.k]} onChange={(e) => set(b.k)(e.target.value)}>{kategori.map((x) => <option key={x.id} value={x.nama_id}>{x.nama_id}</option>)}</select>
             : b.tipe === 'baris' ? <Larik id={'f-' + b.k} nilai={v[b.k]} ubah={set(b.k)} pisah={'\n'} area ph={b.ph} />
             : b.tipe === 'koma' ? <Larik id={'f-' + b.k} nilai={v[b.k]} ubah={set(b.k)} pisah="," ph={b.ph} />
             : b.tipe === 'foto' ? <Foto nilai={v[b.k]} ubah={set(b.k)} token={token} lapor={lapor} />

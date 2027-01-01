@@ -47,7 +47,7 @@ h2{font:800 clamp(34px,6vw,56px)/1 'Recursive',sans-serif;margin:0 0 22px}
 .panel{max-width:60ch;padding:16px 20px;border-left:5px solid var(--glow);background:rgba(5,12,31,.4);border-radius:0 14px 14px 0;margin:0}
 .panel b{display:block;font-size:20px}
 
-.tab{display:flex;gap:8px;margin-bottom:22px}
+.tab{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
 .tab button{padding:6px 20px;border-radius:999px;border:2px solid var(--foam);background:none;cursor:pointer}
 .tab button[aria-pressed=true]{background:var(--foam);color:var(--abyss);font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}

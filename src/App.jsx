@@ -110,7 +110,7 @@ function Isi() {
   const [paus, setPaus] = useState(false)
   const [menu, setMenu] = useState(false) // menu hamburger (khusus HP)
   const [toast, setToast] = useState('')
-  const [kat, setKat] = useState('Semua')
+  const [kat, setKat] = useState('') // '' = semua kategori
   const [cari, setCari] = useState('')
   const [bukaI, setBukaI] = useState(null)
   const [surel, setSurel] = useState('')
@@ -181,8 +181,10 @@ function Isi() {
   const unggulan = proyek.some((p) => p.unggulan !== undefined)
     ? proyek.filter((p) => p.unggulan)
     : UNGGULAN.map((k) => proyek.find((p) => p.nama.startsWith(k))).filter(Boolean)
-  const daftar = proyek.filter((p) => !unggulan.includes(p) && (kat === 'Semua' || p.kat === kat) && (!q || (p.nama + p.tek + p.ket).toLowerCase().includes(q)))
+  const daftar = proyek.filter((p) => !unggulan.includes(p) && (!kat || p.kat === kat) && (!q || (p.nama + p.tek + p.ket).toLowerCase().includes(q)))
   const buka = bukaI === null ? null : proyek[bukaI]
+  // Kategori dari database; kalau backend tidak terjangkau, pakai label bawaan.
+  const kategori = d.kategori || Object.entries(t.katLabel).map(([id, label]) => ({ id, label }))
   // Kirim langsung dari website lewat Web3Forms (kunci akses ada di file .env, lihat README).
   // Kalau kunci belum diisi, otomatis kembali ke cara lama: membuka aplikasi email.
   const kirim = async (e) => {
@@ -298,7 +300,7 @@ function Isi() {
           <Huruf tag="h2" teks={t.nav.proyek} muncul />
           <div className="alat">
             <div className="tab" role="group" aria-label={t.filter}>
-              {['Semua', 'Web', 'Alat'].map((k) => <button key={k} aria-pressed={kat === k} onClick={() => setKat(k)}>{k === 'Semua' ? t.semua : t.katLabel[k]}</button>)}
+              {[{ id: '', label: t.semua }, ...kategori].map((k) => <button key={k.id} aria-pressed={kat === k.id} onClick={() => setKat(k.id)}>{k.label}</button>)}
             </div>
             <label className="cari"><span className="sr">{t.cariLabel}</span>
               <input type="search" placeholder={t.cariHint} value={cari} onChange={(e) => setCari(e.target.value)} />
@@ -306,7 +308,7 @@ function Isi() {
           </div>
           <p className="sr" aria-live="polite">{t.ditampilkan(daftar.length)}</p>
           <Rak daftar={daftar} buka={(p) => setBukaI(proyek.indexOf(p))} miring={miring} lurus={lurus} />
-          {!daftar.length && <p className="kosong">{t.kosong} <button onClick={() => { setCari(''); setKat('Semua') }}>{t.hapusCari}</button></p>}
+          {!daftar.length && <p className="kosong">{t.kosong} <button onClick={() => { setCari(''); setKat('') }}>{t.hapusCari}</button></p>}
         </section>
 
         <section id="pengalaman" className="bagian">

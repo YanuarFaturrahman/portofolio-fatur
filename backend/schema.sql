@@ -1,10 +1,27 @@
 -- Dijalankan otomatis tiap server menyala (aman diulang, tidak menghapus data).
+-- Kunci ini mencegah dua instance menjalankan perubahan skema bersamaan.
+SELECT pg_advisory_xact_lock(727001);
+
+-- Kategori proyek. Web dan Alat hanya dimasukkan saat tabel pertama kali dibuat,
+-- supaya kategori yang sudah dihapus lewat admin tidak muncul lagi.
+DO $$ BEGIN
+  IF to_regclass('kategori') IS NULL THEN
+    CREATE TABLE kategori (
+      id       SERIAL PRIMARY KEY,
+      nama_id  TEXT NOT NULL UNIQUE,
+      nama_en  TEXT NOT NULL DEFAULT '',
+      dibuat   TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE UNIQUE INDEX kategori_nama_unik ON kategori (lower(nama_id));
+    INSERT INTO kategori (nama_id, nama_en) VALUES ('Web', 'Web'), ('Alat', 'Hardware');
+  END IF;
+END $$;
 
 CREATE TABLE IF NOT EXISTS proyek (
   id        SERIAL PRIMARY KEY,
   nama_id   TEXT NOT NULL,
   nama_en   TEXT NOT NULL DEFAULT '',
-  kat       TEXT NOT NULL DEFAULT 'Web' CHECK (kat IN ('Web', 'Alat')),
+  kat       TEXT NOT NULL DEFAULT 'Web',
   foto      TEXT[] NOT NULL DEFAULT '{}',
   demo      TEXT NOT NULL DEFAULT '',
   kode      TEXT NOT NULL DEFAULT '',
@@ -13,6 +30,16 @@ CREATE TABLE IF NOT EXISTS proyek (
   ket_en    TEXT NOT NULL DEFAULT '',
   dibuat    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- proyek.kat menunjuk ke kategori. Ganti nama kategori ikut mengubah proyek;
+-- kategori yang masih dipakai tidak bisa dihapus.
+ALTER TABLE proyek DROP CONSTRAINT IF EXISTS proyek_kat_check;
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'proyek_kat_fk' AND conrelid = 'proyek'::regclass) THEN
+    ALTER TABLE proyek ADD CONSTRAINT proyek_kat_fk FOREIGN KEY (kat)
+      REFERENCES kategori (nama_id) ON UPDATE CASCADE ON DELETE RESTRICT;
+  END IF;
+END $$;
 
 -- Penanda projek unggulan. Hanya saat kolom pertama kali dibuat, KelasKu dan KebunGeng ditandai.
 DO $$ BEGIN

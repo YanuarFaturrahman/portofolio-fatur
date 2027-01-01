@@ -29,10 +29,14 @@ app.use('/api', (req, res, next) => {
 app.post('/api/login', masuk)
 
 app.use('/api/proyek', buatCrud('proyek', { saklar: ['unggulan'],
-  teks: ['nama_id', 'nama_en', 'tek', 'ket_id', 'ket_en'],
+  teks: ['nama_id', 'nama_en', 'kat', 'tek', 'ket_id', 'ket_en'],
   url: ['demo', 'kode'],
   larik: ['foto'],
-  pilihan: { kat: ['Web', 'Alat'] },
+  wajib: ['nama_id', 'kat'],
+}))
+
+app.use('/api/kategori', buatCrud('kategori', {
+  teks: ['nama_id', 'nama_en'],
   wajib: ['nama_id'],
 }))
 
@@ -75,6 +79,12 @@ app.use((err, req, res, next) => {
     return res.status(400).json({ error: pesan })
   }
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Format data tidak valid' })
+  // Kode galat PostgreSQL: 23503 = relasi kategori, 23505 = nama sudah ada.
+  if (err.code === '23503') {
+    const pesan = req.method === 'DELETE' ? 'Kategori masih dipakai proyek. Pindahkan proyeknya ke kategori lain dulu.' : 'Kategori tidak ditemukan. Muat ulang halaman lalu pilih lagi.'
+    return res.status(409).json({ error: pesan })
+  }
+  if (err.code === '23505') return res.status(409).json({ error: 'Nama itu sudah dipakai' })
   if (!err.status) console.error(err)
   res.status(err.status || 500).json({ error: err.status ? err.message : 'Terjadi kesalahan di server' })
 })

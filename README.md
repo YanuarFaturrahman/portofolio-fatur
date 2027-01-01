@@ -28,6 +28,7 @@ Tabel dibuat otomatis saat backend menyala (`backend/schema.sql`).
 3. Di terminal lain, dari folder utama: `npm install` lalu `npm run dev`. Website di http://localhost:5173, panel admin di **http://localhost:5173/admin** (masuk dengan `ADMIN_PASSWORD`).
 
 ### Memakai panel admin
+- Tab Kategori: tambah, ubah, hapus kategori proyek. Ganti nama otomatis berlaku ke proyeknya; kategori yang masih dipakai tidak bisa dihapus.
 - Tab Proyek, Penghargaan, Keahlian, dan Pengalaman: tambah, ubah, hapus. Setiap isian ada versi Indonesia dan English (kolom English boleh kosong, otomatis memakai versi Indonesia).
 - Foto proyek dan foto sertifikat diunggah langsung dari panel (JPG, PNG, WebP, GIF, maksimal 5 MB) dan disimpan di `backend/uploads/`. Folder ini ikut dicadangkan kalau kamu memindahkan server.
 - Keahlian: nama, zona kedalaman (Cahaya, Senja, Tengah Malam, Abisal), dan tingkat penguasaan 1 sampai 5.
